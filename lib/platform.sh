@@ -50,6 +50,5 @@ package_manager_supported() {
 }
 
 ensure_supported_platform() {
-  local supported=("$@")
-  array_contains "${START_KIT_PLATFORM}" "${supported[@]}"
+  array_contains "${START_KIT_PLATFORM}" "$@"
 }

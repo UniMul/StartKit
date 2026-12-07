@@ -33,13 +33,16 @@ run_profile_install() {
 
   profile_load "$profile_name"
 
+  # Passed by name to run_module_install, which appends to it via eval.
+  # shellcheck disable=SC2034
   local installed_modules=()
   local module_name
 
   log_info "Installing profile: ${PROFILE_NAME}"
   [[ -n "${PROFILE_DESCRIPTION}" ]] && log_info "${PROFILE_DESCRIPTION}"
 
-  for module_name in "${PROFILE_MODULES[@]}"; do
+  # ${arr[@]+...} keeps empty arrays working under `set -u` on bash 3.2.
+  for module_name in ${PROFILE_MODULES[@]+"${PROFILE_MODULES[@]}"}; do
     run_module_install "$module_name" "" installed_modules "$assume_yes" "$dry_run"
   done
 
