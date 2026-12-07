@@ -35,7 +35,7 @@ case "${START_KIT_PLATFORM}" in
     if command_exists winget; then
       log_ok "winget command exists"
       winget --version || true
-      winget list >/dev/null 2>&1 && log_ok "winget list succeeded"
+      winget list --accept-source-agreements >/dev/null 2>&1 && log_ok "winget list succeeded"
       runner_ok=true
     else
       log_warn "winget command not found"

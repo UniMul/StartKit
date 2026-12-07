@@ -16,14 +16,31 @@ module_reset_context() {
   unset MODULE_DEPENDS MODULE_MANUAL_DOCS MODULE_SUPPORTED_PLATFORMS
   unset MODULE_PACKAGE_BREW MODULE_PACKAGE_WINGET MODULE_PACKAGE_SCOOP
   unset -f check plan install post_install doctor 2>/dev/null || true
+  START_KIT_MODULE_DIR=""
+}
+
+# Print MODULE_MANUAL_DOCS of the loaded module (paths relative to the module).
+module_print_manual_docs() {
+  local doc path
+  for doc in ${MODULE_MANUAL_DOCS[@]+"${MODULE_MANUAL_DOCS[@]}"}; do
+    path="${START_KIT_MODULE_DIR}/${doc}"
+    if [[ -f "$path" ]]; then
+      log_info "Manual steps for ${MODULE_NAME}: ${path}"
+    else
+      log_warn "Manual steps for ${MODULE_NAME} not found: ${path}"
+    fi
+  done
+  return 0
 }
 
 module_load() {
   local module_name="$1"
   local module_path
+  require_valid_name module "$module_name"
   module_path="$(resolve_module "$module_name")" || fail "module not found: ${module_name}"
 
   module_reset_context
+  START_KIT_MODULE_DIR="$(dirname "$module_path")"
 
   # shellcheck disable=SC1090
   source "$module_path"
@@ -175,6 +192,10 @@ run_module_install() {
     return 1
   fi
 
+  if [[ -n "$requested_version" && "${MODULE_SUPPORTS_VERSION}" != "true" ]]; then
+    fail "module '${display_name}' does not support --version"
+  fi
+
   local missing_deps=()
   collect_missing_dependencies "$module_name" missing_deps
 
@@ -186,6 +207,7 @@ run_module_install() {
     fi
     module_load "$module_name"
     plan
+    module_print_manual_docs
     return 0
   fi
 
@@ -216,6 +238,7 @@ run_module_install() {
     plan
     install
     post_install
+    module_print_manual_docs
   fi
 
   local rc=0

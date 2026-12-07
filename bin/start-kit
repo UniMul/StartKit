@@ -22,6 +22,10 @@ source "${START_KIT_ROOT}/lib/init.sh"
 detect_platform
 detect_default_package_manager
 
+case "${1:-}" in
+  install|doctor|list|new) warn_invalid_custom_paths ;;
+esac
+
 show_version() {
   echo "start-kit v$(read_version)"
 }

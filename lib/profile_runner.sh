@@ -7,6 +7,7 @@ profile_reset_context() {
 profile_load() {
   local profile_name="$1"
   local profile_path
+  require_valid_name profile "$profile_name"
   profile_path="$(resolve_profile "$profile_name")" || fail "profile not found: ${profile_name}"
 
   profile_reset_context
