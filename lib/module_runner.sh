@@ -219,15 +219,31 @@ run_module_install() {
   fi
 
   local rc=0
-  doctor || rc=$?
-  if [[ "$rc" -eq 0 ]]; then
-    log_ok "${MODULE_NAME} doctor passed"
-  elif [[ "$rc" -eq 2 ]]; then
-    log_warn "${MODULE_NAME} doctor returned WARN"
-  else
-    log_error "${MODULE_NAME} doctor returned FAIL"
-    return "$rc"
+  run_module_doctor || rc=$?
+  if [[ "$rc" -ne 0 && "$rc" -ne 2 ]]; then
+    return 1
   fi
 
   eval "${installed_ref_name}+=(\"\$module_name\")"
+}
+
+# Run doctor() of the currently loaded module and report the result.
+# Returns 0 (OK), 2 (WARN) or 1 (FAIL; any other doctor() status).
+run_module_doctor() {
+  local rc=0
+  doctor || rc=$?
+  case "$rc" in
+    0)
+      log_ok "${MODULE_NAME} doctor passed"
+      return 0
+      ;;
+    2)
+      log_warn "${MODULE_NAME} doctor returned WARN"
+      return 2
+      ;;
+    *)
+      log_error "${MODULE_NAME} doctor returned FAIL"
+      return 1
+      ;;
+  esac
 }
