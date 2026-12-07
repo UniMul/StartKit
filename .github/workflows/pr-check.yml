@@ -33,3 +33,29 @@ jobs:
           ./bin/start-kit version
           ./bin/start-kit list modules || true
           ./bin/start-kit list profiles || true
+
+  tests:
+    name: tests (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: linux-bash
+            os: ubuntu-latest
+            test_bash: bash
+          # macOS ships bash 3.2 as /bin/bash; this is what `#!/usr/bin/env bash`
+          # resolves to for most users, so the CLI must keep working on it.
+          - name: macos-bash-3.2
+            os: macos-latest
+            test_bash: /bin/bash
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Run regression tests
+        shell: bash
+        env:
+          TEST_BASH: ${{ matrix.test_bash }}
+        run: bash tests/run.sh
