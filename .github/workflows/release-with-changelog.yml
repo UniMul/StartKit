@@ -3,6 +3,10 @@ name: Release
 on:
   workflow_dispatch:
 
+concurrency:
+  group: release
+  cancel-in-progress: false
+
 jobs:
   release:
     runs-on: ubuntu-latest
@@ -17,37 +21,81 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v5
 
+      - name: Check pending changesets
+        id: pending
+        shell: bash
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=()
+          for file in .changeset/*.md; do
+            [[ "$(basename "$file")" == "README.md" ]] && continue
+            files+=("$file")
+          done
+          if [[ ${#files[@]} -eq 0 ]]; then
+            echo "No pending changesets. Nothing to release."
+            echo "has_changesets=false" >> "$GITHUB_OUTPUT"
+          else
+            printf 'Pending changeset: %s\n' "${files[@]}"
+            echo "has_changesets=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Setup Node
+        if: steps.pending.outputs.has_changesets == 'true'
         uses: actions/setup-node@v5
         with:
-          node-version: 20
+          node-version: 22
 
+      # Install the devDependencies declared in package.json without
+      # modifying package.json or adding a lock file to the release commit.
       - name: Install Changesets
-        run: npm install @changesets/cli @changesets/changelog-github
+        if: steps.pending.outputs.has_changesets == 'true'
+        run: npm install --no-package-lock --no-audit --no-fund
 
       - name: Run changeset version
+        if: steps.pending.outputs.has_changesets == 'true'
         run: npx changeset version
 
-      - name: Commit generated release files
+      - name: Load version from package.json
+        if: steps.pending.outputs.has_changesets == 'true'
+        shell: bash
         run: |
+          set -euo pipefail
+          version="$(node -p "require('./package.json').version")"
+          echo "VERSION=${version}" >> "$GITHUB_ENV"
+          echo "Release version: ${version}"
+
+      - name: Ensure tag does not exist
+        if: steps.pending.outputs.has_changesets == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          if git ls-remote --exit-code --tags origin "refs/tags/v${VERSION}" >/dev/null; then
+            echo "::error::Tag v${VERSION} already exists. Check the pending changesets and the package.json version."
+            exit 1
+          fi
+
+      - name: Commit and push release files
+        if: steps.pending.outputs.has_changesets == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
           git config user.name "github-actions"
           git config user.email "actions@github.com"
           git add package.json CHANGELOG.md .changeset
-          git commit -m "chore: version and changelog" || echo "No changes"
-
-      - name: Push release commit
-        run: git push
-
-      - name: Load version from package.json
-        run: |
-          echo "VERSION=$(node -p "require('./package.json').version")" >> $GITHUB_ENV
+          git commit -m "chore: version and changelog"
+          git push
 
       - name: Create tag
+        if: steps.pending.outputs.has_changesets == 'true'
+        shell: bash
         run: |
-          git tag v$VERSION
-          git push origin v$VERSION
+          set -euo pipefail
+          git tag "v${VERSION}"
+          git push origin "v${VERSION}"
 
       - name: Create GitHub Release
+        if: steps.pending.outputs.has_changesets == 'true'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ env.VERSION }}
