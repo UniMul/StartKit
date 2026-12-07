@@ -201,8 +201,17 @@ StartKit は現在、次をサポート対象とします。
 - macOS
   - Homebrew
 - Windows
-  - winget
+  - winget（既定）
   - scoop
+
+パッケージマネージャーは自動で選ばれます（macOS は Homebrew、Windows は winget）。
+対応している別のパッケージマネージャーを使う場合は `START_KIT_PM` を指定します。
+
+```bash
+START_KIT_PM=scoop start-kit install module git
+```
+
+現在のプラットフォームで対応していないパッケージマネージャーを指定するとエラーになり、`start-kit doctor` では `[FAIL]` と表示されます。
 
 Linux は現時点ではスコープ外ですが、将来的な拡張余地は設計上残しています。
 
