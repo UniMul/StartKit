@@ -21,7 +21,7 @@ npx changeset version
   ↓
 CHANGELOG.md updated automatically
   ↓
-VERSION updated
+package.json version updated
   ↓
 Commit generated release changes
   ↓
@@ -42,17 +42,16 @@ Create GitHub Release
 
 ## Release workflow behavior
 
-Recommended sequence in CI:
+The release workflow (`.github/workflows/release-with-changelog.yml`) runs:
 
-1. checkout repository
-2. setup Node.js
-3. install Changesets
-4. run `npx changeset version`
-5. commit updated files
-6. push changes
-7. read version from `VERSION`
-8. create tag
-9. create GitHub Release
+1. stop without changes when `.changeset/` has no pending changeset
+2. install Changesets from `devDependencies` (`npm install --no-package-lock`, so `package.json` is not modified)
+3. run `npx changeset version`
+4. read the version from `package.json`
+5. stop if the tag `v<version>` already exists
+6. commit `package.json`, `CHANGELOG.md` and `.changeset/`, then push
+7. create and push the tag
+8. create GitHub Release
 
 ---
 
