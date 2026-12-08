@@ -31,3 +31,21 @@ array_contains() {
   done
   return 1
 }
+# Module and profile names: letters, digits, '.', '_' and '-', starting with a
+# letter or digit. Rejects '/', '..', spaces and shell metacharacters, so names
+# are safe to use in paths and in generated files.
+START_KIT_NAME_PATTERN='^[A-Za-z0-9][A-Za-z0-9._-]*$'
+# Custom roots: one or more valid names separated by '/' (e.g. company/shared).
+START_KIT_ROOT_PATTERN='^[A-Za-z0-9][A-Za-z0-9._-]*(/[A-Za-z0-9][A-Za-z0-9._-]*)*$'
+
+is_valid_name() {
+  [[ "$1" =~ $START_KIT_NAME_PATTERN ]]
+}
+
+is_valid_custom_root() {
+  [[ "$1" =~ $START_KIT_ROOT_PATTERN ]]
+}
+
+require_valid_name() { # require_valid_name <kind> <name>
+  is_valid_name "$2" || fail "invalid $1 name: '$2' (use letters, digits, '.', '_' or '-', starting with a letter or digit)"
+}

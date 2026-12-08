@@ -41,6 +41,11 @@ jobs:
         run: |
           ./bin/start-kit install profile macos-bootstrap --yes
 
+      - name: Package manager smoke test
+        shell: bash
+        run: |
+          bash scripts/package-manager-smoke-test.sh
+
       - name: Install base profile
         shell: bash
         run: |
@@ -83,6 +88,10 @@ jobs:
       - name: Install Windows bootstrap profile
         run: |
           ./bin/start-kit install profile windows-bootstrap --yes
+
+      - name: Package manager smoke test
+        run: |
+          bash scripts/package-manager-smoke-test.sh
 
       - name: Install base profile
         run: |

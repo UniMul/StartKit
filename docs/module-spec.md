@@ -28,3 +28,20 @@ When `start-kit install module <name>` runs:
 Circular dependencies, including a module depending on itself, fail with `circular dependency detected: A -> B -> A`.
 
 Modules are loaded into one shared shell context. Module code must not rely on variables or functions defined by another module.
+
+## Functions
+
+Every module must define these functions. A missing function makes the module fail to load.
+
+| Function | Purpose |
+|---|---|
+| `check()` | Succeed when the tool is already installed. Install steps are skipped then |
+| `plan()` | Describe what will be done (also runs in `--dry-run`) |
+| `install()` | Install the tool, usually with `pm_install_module_package` |
+| `post_install()` | Optional setup after installing |
+| `doctor()` | Return `0` (OK), `2` (WARN) or another status (FAIL) |
+
+## Optional metadata
+
+- `MODULE_SUPPORTS_VERSION=true` allows `install module <name> --version <value>`; the value is available as `START_KIT_VERSION`.
+- `MODULE_MANUAL_DOCS` lists files (relative to the module directory) with manual steps. Their paths are shown after installing and in `--dry-run`.

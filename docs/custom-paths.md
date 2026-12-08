@@ -7,7 +7,9 @@ StartKit uses `custom/paths.txt` to define the custom search order.
 - one entry per line
 - relative to `custom/`
 - empty lines are ignored
-- lines starting with `#` are treated as comments
+- `#` starts a comment, either on its own line or after an entry
+- surrounding whitespace and Windows line endings (CRLF) are ignored
+- each entry is one or more names separated by `/` (letters, digits, `.`, `_`, `-`); entries such as `../x` or `/abs` are ignored with a warning
 
 Example:
 
@@ -54,6 +56,11 @@ Creates under:
 - profiles -> `custom/<root>/profiles/<name>.sh`
 
 If `<root>` is not listed in `custom/paths.txt`, StartKit still creates it, but shows a warning.
+Invalid roots (for example `../x`) are rejected.
+
+## Listing
+
+`start-kit list modules` and `start-kit list profiles` include every root registered in `custom/paths.txt`.
 
 ## mkdir -p behavior
 

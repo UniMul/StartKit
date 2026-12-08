@@ -285,8 +285,8 @@ start-kit doctor profile <name>
 start-kit list modules
 start-kit list profiles
 
-start-kit new module <name>
-start-kit new profile <name>
+start-kit new module <name> [--custom <root>]
+start-kit new profile <name> [--custom <root>]
 
 start-kit version
 start-kit --version

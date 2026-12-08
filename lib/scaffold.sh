@@ -5,6 +5,8 @@ resolve_creation_target() {
   local name="$2"
   local custom_root="${3:-default}"
 
+  require_valid_name "$kind" "$name"
+
   case "$custom_root" in
     ""|default)
       if [[ "$kind" == "module" ]]; then
@@ -29,6 +31,8 @@ resolve_creation_target() {
       fi
       ;;
     *)
+      is_valid_custom_root "$custom_root" \
+        || fail "invalid custom root: '${custom_root}' (use names separated by '/', e.g. company/shared)"
       if ! is_custom_root_registered "$custom_root"; then
         log_warn "custom root '${custom_root}' is not listed in custom/paths.txt"
       fi
