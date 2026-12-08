@@ -2,7 +2,15 @@
 doctor_core() {
   log_ok "start-kit version: $(read_version)"
   log_ok "platform: ${START_KIT_PLATFORM}"
-  [[ -n "${START_KIT_PM}" ]] && log_ok "package manager: ${START_KIT_PM}" || log_warn "package manager not selected"
+  local pm_label="${START_KIT_PM}"
+  [[ "${START_KIT_PM_SOURCE}" == "env" ]] && pm_label="${START_KIT_PM} (from START_KIT_PM)"
+  if [[ -z "${START_KIT_PM}" ]]; then
+    log_warn "package manager not selected"
+  elif package_manager_supported; then
+    log_ok "package manager: ${pm_label}"
+  else
+    log_error "$(pm_unsupported_message)"
+  fi
   if pm_check_ready; then log_ok "package manager command available"; else log_warn "package manager command not available"; fi
 }
 doctor_module() { local module_name="$1"; module_load "$module_name"; doctor; }

@@ -196,8 +196,17 @@ StartKit currently supports:
 - macOS
   - Homebrew
 - Windows
-  - winget
+  - winget (default)
   - scoop
+
+The package manager is chosen automatically (Homebrew on macOS, winget on Windows).
+To use another supported package manager, set `START_KIT_PM`:
+
+```bash
+START_KIT_PM=scoop start-kit install module git
+```
+
+A package manager that is not supported on the current platform is rejected, and `start-kit doctor` reports it as `[FAIL]`.
 
 Linux is intentionally out of scope for now, but the architecture leaves room for future extension.
 
