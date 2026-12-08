@@ -69,15 +69,18 @@ MODULE_SUPPORTS_VERSION=false
 MODULE_SUPPORTED_PLATFORMS=("macos" "windows")
 
 MODULE_PACKAGE_BREW="${name}"
+# winget package ID (e.g. "Vendor.Tool"); leave empty if not available
 MODULE_PACKAGE_WINGET=""
 MODULE_PACKAGE_SCOOP="${name}"
 
+# Succeeds when the tool is already installed. Install steps are skipped then,
+# so re-running StartKit is safe. Adjust the command name if it differs.
 check() {
-  return 1
+  command_exists "${name}"
 }
 
 plan() {
-  log_info "Install \${MODULE_NAME}"
+  log_info "Install \${MODULE_NAME} via \${START_KIT_PM}"
 }
 
 install() {

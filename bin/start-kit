@@ -105,6 +105,7 @@ case "${1:-help}" in
         module_name="${3:?module name required}"
         shift 3
         parse_install_flags "$@"
+        # shellcheck disable=SC2034  # appended to by run_module_install via eval
         installed_modules=()
         run_module_install \
           "$module_name" \
